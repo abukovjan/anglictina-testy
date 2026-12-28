@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interaktivní test z angličtiny – 7. třída</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (čistý školní design, bez externích závislostí)
+       ========================================================================== */
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef3f9;
+      --text: #162238;
+      --text-muted: #52637a;
+      --border: #d7e1ee;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 2px 8px rgba(22, 34, 56, 0.05);
+      --shadow-md: 0 10px 28px rgba(22, 34, 56, 0.08);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      min-height: 40px;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: #b8c9df;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    button.btn-soft {
+      background: var(--primary-soft);
+      border-color: #bfd5fe;
+      color: var(--primary-hover);
+    }
+
+    button.btn-danger-soft {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    button.btn-record.recording {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(185, 28, 28, 0); }
+    }
+
+    /* ==========================================================================
+       LAYOUT & TOP BAR
+       ========================================================================== */
+    .app-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1rem clamp(0.85rem, 3vw, 1.75rem) 3rem;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem 1.3rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .topbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 0.15rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      gap: 0.25rem;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .field select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      min-height: 40px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      flex: 1 1 200px;
+      height: 10px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #0ea5e9);
+      transition: width 0.28s ease;
+    }
+
+    /* ==========================================================================
+       CARDS & QUESTION UI
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.15rem, 3vw, 1.85rem);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.25rem;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+    }
+
+    .badge.muted {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    .q-prompt {
+      font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+      font-weight: 700;
+      margin: 0 0 0.4rem;
+    }
+
+    .q-hint {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin: 0 0 1.15rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .option-key {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-alt);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .fill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .fill-input {
+      flex: 1 1 240px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.75rem 1rem;
+      font-size: 1.02rem;
+      background: var(--surface);
+    }
+
+    .fill-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .fill-input.input-ok {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #14532d;
+    }
+
+    .fill-input.input-err {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: #7f1d1d;
+    }
+
+    .revealed-sentence-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .revealed-sentence-box .label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary-hover);
+      margin-bottom: 0.2rem;
+    }
+
+    .revealed-sentence-box .text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .match-box {
+      margin-top: 0.75rem;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .match-box.ok {
+      background: var(--success-soft);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .match-box.err {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .match-bar-wrap {
+      height: 10px;
+      background: rgba(0, 0, 0, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.45rem 0;
+    }
+
+    .match-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .match-box.ok .match-bar-fill {
+      background: var(--success);
+    }
+
+    .match-box.err .match-bar-fill {
+      background: var(--danger);
+    }
+
+    .locked-audio-note {
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 0.85rem;
+    }
+
+    .unit-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .unit-chip {
+      padding: 0.35rem 0.7rem;
+      min-height: 34px;
+      font-size: 0.84rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .unit-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .feedback {
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1.15rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback.ok {
+      background: var(--success-soft);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .feedback.err {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    /* ==========================================================================
+       PRONUNCIATION & RECORDING BOX
+       ========================================================================== */
+    .audio-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      margin-top: 0.85rem;
+    }
+
+    .audio-box-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .audio-sentence {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .audio-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.7rem;
+    }
+
+    .compare-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .compare-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .audio-error {
+      margin-top: 0.5rem;
+      font-size: 0.86rem;
+      color: var(--danger);
+      background: var(--danger-soft);
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.7rem;
+    }
+
+    .q-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       PRACTICE TAB & SUMMARY
+       ========================================================================== */
+    .practice-list {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.8rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .summary-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      text-align: center;
+    }
+
+    .summary-tile .num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.65rem;
+      background: var(--surface);
+    }
+
+    .review-item.ok { border-left: 5px solid var(--success); }
+    .review-item.err { border-left: 5px solid var(--danger); }
+
+    .shortcuts-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Horní panel -->
+    <header class="topbar" aria-label="Ovládací panel testu">
+      <div class="topbar-head">
+        <div class="brand">
+          <h1>Interaktivní test z angličtiny – 7. třída</h1>
+          <p>Dle přehledu učiva: Intro, My life, I live here, Animals everywhere, Be active!, Travelling, Food is fun!</p>
+        </div>
+        <nav class="tabs" role="tablist" aria-label="Hlavní záložky">
+          <button type="button" class="tab-btn active" id="tabTestBtn" role="tab" aria-selected="true">Test</button>
+          <button type="button" class="tab-btn" id="tabSpeechBtn" role="tab" aria-selected="false">Výslovnost a nahrávání</button>
+        </nav>
+      </div>
+
+      <div class="controls-row">
+        <div class="field">
+          <label for="unitSelect">Lekce</label>
+          <select id="unitSelect">
+            <option value="ALL">Všechny lekce (Intro – Unit 6)</option>
+            <option value="Intro">Intro – New friends & school</option>
+            <option value="Unit 1">Unit 1 – My life</option>
+            <option value="Unit 2">Unit 2 – I live here</option>
+            <option value="Unit 3">Unit 3 – Animals everywhere</option>
+            <option value="Unit 4">Unit 4 – Be active!</option>
+            <option value="Unit 5">Unit 5 – Travelling</option>
+            <option value="Unit 6">Unit 6 – Food is fun!</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="modeSelect">Režim testu</label>
+          <select id="modeSelect">
+            <option value="full">Celý test (všechny otázky v lekci)</option>
+            <option value="quick">Rychlý mix (12 otázek)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="voiceSelect">Hlas (Web Speech API)</label>
+          <select id="voiceSelect">
+            <option value="en-GB">Britská angličtina (en-GB)</option>
+            <option value="en-US">Americká angličtina (en-US)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="rateSelect">Rychlost čtení</label>
+          <select id="rateSelect">
+            <option value="1">1.0× (běžná)</option>
+            <option value="0.75">0.75× (pomalejší)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <span class="stat-pill" id="progressLabel">Otázka 0 / 0</span>
+        <span class="stat-pill" id="writtenScoreLabel">Psaní: 0 / 0</span>
+        <span class="stat-pill" id="speechScoreLabel">Výslovnost: 0 / 0</span>
+        <span class="stat-pill" id="totalScoreLabel" style="background:var(--primary-soft);color:var(--primary-hover);">Celkem: 0 b</span>
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <button type="button" id="restartBtn">Nový běh</button>
+      </div>
+      <div class="unit-chips" id="unitChips" aria-label="Rychlý filtr lekcí"></div>
+    </header>
+
+    <!-- Záložka: Test -->
+    <main id="testView">
+      <section class="card" id="questionCard" aria-live="polite"></section>
+      <section class="card hidden" id="summaryCard" aria-live="polite"></section>
+    </main>
+
+    <!-- Záložka: Výslovnost a nahrávání -->
+    <section id="speechView" class="hidden" aria-label="Procvičování výslovnosti a nahrávání">
+      <div class="card">
+        <div class="q-meta">
+          <span class="badge">Laboratoř výslovnosti</span>
+          <span class="badge muted" id="speechUnitBadge">Všechny lekce</span>
+        </div>
+        <h2 style="margin:0 0 0.35rem;">Poslech a porovnání s vlastním hlasem</h2>
+        <p class="q-hint" style="margin-bottom:0.25rem;">
+          Nejprve si poslechni vzorovou větu, poté nahraj svůj hlas a porovnej obě nahrávky vedle sebe nebo tlačítkem pro porovnání za sebou.
+        </p>
+      </div>
+      <div class="practice-list" id="speechList"></div>
+    </section>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       DATA: 30 otázek (doplnění slova ve správném tvaru) napříč učivem 7. třídy
+       ========================================================================== */
+    const QUESTIONS = [
+      // INTRO
+      {
+        id: "q1", unit: "Intro", topic: "Adverbs of frequency",
+        czPrompt: "Winston ___ arrives late for school.",
+        blankHint: "nikdy",
+        answer: "never",
+        hint: "Příslovce četnosti „nikdy“ stojí před plnovýznamovým slovesem.",
+        target: "Winston never arrives late for school.",
+        czTranslation: "Winston nikdy nepřichází do školy pozdě.",
+        explanation: "Příslovce četnosti (always, usually, often, sometimes, never) stojí před plnovýznamovým slovesem."
+      },
+      {
+        id: "q2", unit: "Intro", topic: "Places at school",
+        czPrompt: "We do experiments in the ___ lab.",
+        blankHint: "přírodovědný / vědecký",
+        answer: "science",
+        hint: "Místnost ve škole pro pokusy je „the science lab“.",
+        target: "We do experiments in the science lab.",
+        czTranslation: "Pokusy děláme v přírodovědné laboratoři.",
+        explanation: "Místnost ve škole pro pokusy je „the science lab“ (předložka „in“)."
+      },
+      {
+        id: "q3", unit: "Intro", topic: "Introductions",
+        czPrompt: "Nice to ___ you, too!",
+        blankHint: "poznat / potkat",
+        answer: "meet",
+        hint: "Běžná fráze na „Nice to meet you!“.",
+        target: "Nice to meet you, too!",
+        czTranslation: "Těší mě, že tě poznávám, mě také!",
+        explanation: "Při představování odpovídáme „Nice to meet you, too!“."
+      },
+
+      // UNIT 1: My life
+      {
+        id: "q4", unit: "Unit 1", topic: "can / can't",
+        czPrompt: "My sister can play the piano, but she ___ sing.",
+        blankHint: "neumí",
+        answer: "can't",
+        accept: ["can't", "cannot"],
+        hint: "Zápor od modálního slovesa „can“.",
+        target: "My sister can play the piano, but she can't sing.",
+        czTranslation: "Moje sestra umí hrát na klavír, ale neumí zpívat.",
+        explanation: "Modální sloveso „can“ nemá ve 3. osobě -s a pojí se s holým infinitivem."
+      },
+      {
+        id: "q5", unit: "Unit 1", topic: "love / like / don't like",
+        czPrompt: "I really enjoy ___ comic books in the evening.",
+        blankHint: "read",
+        answer: "reading",
+        hint: "Po slovesu „enjoy“ dej tvar s koncovkou -ing.",
+        target: "I really enjoy reading comic books in the evening.",
+        czTranslation: "Opravdu rád čtu večer komiksy.",
+        explanation: "Po slovesech like, love, enjoy, hate používáme sloveso s -ing."
+      },
+      {
+        id: "q6", unit: "Unit 1", topic: "Present continuous",
+        czPrompt: "Look! Tom and Lucy are ___ football in the park right now.",
+        blankHint: "play",
+        answer: "playing",
+        hint: "Přítomný průběhový čas: am/is/are + sloveso s -ing.",
+        target: "Look! Tom and Lucy are playing football in the park right now.",
+        czTranslation: "Podívej! Tom a Lucy právě teď hrají v parku fotbal.",
+        explanation: "Přítomný průběhový čas (am/is/are + -ing) vyjadřuje děj probíhající právě teď."
+      },
+      {
+        id: "q7", unit: "Unit 1", topic: "What ... like? / look like?",
+        czPrompt: "What does your new classmate ___ like?",
+        blankHint: "vypadat",
+        answer: "look",
+        hint: "Na vzhled se ptáme vazbou „What does ... look like?“.",
+        target: "What does your new classmate look like?",
+        czTranslation: "Jak vypadá tvůj nový spolužák?",
+        explanation: "„What does he look like?“ se ptá na fyzický vzhled; „What is he like?“ na povahu."
+      },
+      {
+        id: "q8", unit: "Unit 1", topic: "Family members",
+        czPrompt: "My uncle's children are my ___.",
+        blankHint: "bratranci",
+        answer: "cousins",
+        hint: "Množné číslo pro bratranci a sestřenice.",
+        target: "My uncle's children are my cousins.",
+        czTranslation: "Děti mého strýce jsou moji bratranci.",
+        explanation: "Bratranci a sestřenice se anglicky řeknou „cousins“."
+      },
+
+      // UNIT 2: I live here
+      {
+        id: "q9", unit: "Unit 2", topic: "there is / there are",
+        czPrompt: "There ___ two armchairs in our living room.",
+        blankHint: "be",
+        answer: "are",
+        hint: "Pro množné číslo („two armchairs“) použij správný tvar slovesa „be“.",
+        target: "There are two armchairs in our living room.",
+        czTranslation: "V našem obývacím pokoji jsou dvě křesla.",
+        explanation: "Pro množné číslo používáme vazbu „There are“."
+      },
+      {
+        id: "q10", unit: "Unit 2", topic: "some / any",
+        czPrompt: "We haven't got ___ milk in the fridge.",
+        blankHint: "žádné (some / any)",
+        answer: "any",
+        hint: "V záporné větě používáme „any“, nikoli „some“.",
+        target: "We haven't got any milk in the fridge.",
+        czTranslation: "V lednici nemáme žádné mléko.",
+        explanation: "V záporných větách a otázkách používáme „any“ (nikoli „some“)."
+      },
+      {
+        id: "q11", unit: "Unit 2", topic: "Possessive pronouns",
+        czPrompt: "This isn't my jacket. It's ___.",
+        blankHint: "její (samostatné zájmeno)",
+        answer: "hers",
+        hint: "Samostatné přivlastňovací zájmeno pro „she“.",
+        target: "This isn't my jacket. It's hers.",
+        czTranslation: "Tohle není moje bunda. Je její.",
+        explanation: "Samostatné přivlastňovací zájmeno pro „she“ je „hers“."
+      },
+      {
+        id: "q12", unit: "Unit 2", topic: "want / want to",
+        czPrompt: "I'm thirsty. I ___ a glass of water.",
+        blankHint: "chci",
+        answer: "want",
+        hint: "Před podstatným jménem nepoužívej „to“.",
+        target: "I'm thirsty. I want a glass of water.",
+        czTranslation: "Mám žízeň. Chci sklenici vody.",
+        explanation: "„Want“ + podstatné jméno je bez „to“; „want to“ je před slovesem."
+      },
+      {
+        id: "q13", unit: "Unit 2", topic: "Prepositions of place & Shops",
+        czPrompt: "The chemist's is ___ the bakery and the post office.",
+        blankHint: "mezi",
+        answer: "between",
+        hint: "Předložka místa pro „mezi dvěma místy“.",
+        target: "The chemist's is between the bakery and the post office.",
+        czTranslation: "Lékárna je mezi pekárnou a poštou.",
+        explanation: "Předložka „between“ znamená „mezi“ (dvěma místy)."
+      },
+
+      // UNIT 3: Animals everywhere
+      {
+        id: "q14", unit: "Unit 3", topic: "Comparatives (short)",
+        czPrompt: "A cheetah is ___ than a lion.",
+        blankHint: "fast",
+        answer: "faster",
+        hint: "2. stupeň krátkého přídavného jména „fast“ (přípona -er).",
+        target: "A cheetah is faster than a lion.",
+        czTranslation: "Gepard je rychlejší než lev.",
+        explanation: "Krátká přídavná jména tvoří 2. stupeň příponou -er."
+      },
+      {
+        id: "q15", unit: "Unit 3", topic: "Superlatives (short)",
+        czPrompt: "The blue whale is the ___ animal on Earth.",
+        blankHint: "big",
+        answer: "biggest",
+        hint: "3. stupeň od „big“ – nezapomeň zdvojit souhlásku g.",
+        target: "The blue whale is the biggest animal on Earth.",
+        czTranslation: "Plejtvák obrovský je největší zvíře na Zemi.",
+        explanation: "Ve 3. stupni je člen „the“ a přípona -est (u „big“ se zdvojuje g)."
+      },
+      {
+        id: "q16", unit: "Unit 3", topic: "Question words",
+        czPrompt: "How ___ legs does a spider have?",
+        blankHint: "kolik (many / much)",
+        answer: "many",
+        hint: "Pro počitatelná podstatná jména v množném čísle.",
+        target: "How many legs does a spider have?",
+        czTranslation: "Kolik nohou má pavouk?",
+        explanation: "„How many“ používáme s počitatelnými podstatnými jmény v množném čísle."
+      },
+      {
+        id: "q17", unit: "Unit 3", topic: "Animal features",
+        czPrompt: "Birds have feathers and ___.",
+        blankHint: "křídla",
+        answer: "wings",
+        hint: "Slovní zásoba Unit 3 (množné číslo od „wing“).",
+        target: "Birds have feathers and wings.",
+        czTranslation: "Ptáci mají peří a křídla.",
+        explanation: "Slovní zásoba Unit 3: „feathers“ (peří) a „wings“ (křídla)."
+      },
+
+      // UNIT 4: Be active!
+      {
+        id: "q18", unit: "Unit 4", topic: "Comparatives (long)",
+        czPrompt: "Snowboarding is ___ exciting than ice skating.",
+        blankHint: "více",
+        answer: "more",
+        hint: "Dlouhá přídavná jména tvoří 2. stupeň pomocí „more + ... + than“.",
+        target: "Snowboarding is more exciting than ice skating.",
+        czTranslation: "Snowboarding je vzrušujícíjší než bruslení.",
+        explanation: "Dlouhá přídavná jména tvoří 2. stupeň pomocí „more + přídavné jméno + than“."
+      },
+      {
+        id: "q19", unit: "Unit 4", topic: "Adverbs",
+        czPrompt: "She ran ___ and won the race.",
+        blankHint: "quick",
+        answer: "quickly",
+        hint: "Příslovce způsobu tvoříme příponou -ly.",
+        target: "She ran quickly and won the race.",
+        czTranslation: "Běžela rychle a vyhrála závod.",
+        explanation: "Příslovce způsobu tvoříme nejčastěji příponou -ly (quick → quickly)."
+      },
+      {
+        id: "q20", unit: "Unit 4", topic: "Past simple: be",
+        czPrompt: "___ you at the stadium yesterday afternoon?",
+        blankHint: "be (minulý čas)",
+        answer: "Were",
+        hint: "U slovesa „be“ v minulém čase pro „you“ použij tvar „Were“.",
+        target: "Were you at the stadium yesterday afternoon?",
+        czTranslation: "Byl jsi včera odpoledne na stadionu?",
+        explanation: "U slovesa „be“ v minulém čase nepoužíváme „did“, ale „was / were“."
+      },
+      {
+        id: "q21", unit: "Unit 4", topic: "Parts of the body",
+        czPrompt: "I twisted my ___ while running.",
+        blankHint: "kotník",
+        answer: "ankle",
+        hint: "Část těla (slovní zásoba 4C/4D).",
+        target: "I twisted my ankle while running.",
+        czTranslation: "Při běhání jsem si podvrtl kotník.",
+        explanation: "„Ankle“ znamená kotník (slovní zásoba 4C/4D)."
+      },
+
+      // UNIT 5: Travelling
+      {
+        id: "q22", unit: "Unit 5", topic: "Past simple: Wh-questions",
+        czPrompt: "Where ___ they stay during their holiday in Wales?",
+        blankHint: "pomocné sloveso (minulý čas)",
+        answer: "did",
+        hint: "Otázka v minulém čase u běžných sloves používá „did“.",
+        target: "Where did they stay during their holiday in Wales?",
+        czTranslation: "Kde byli ubytovaní během své dovolené ve Walesu?",
+        explanation: "Otázky v minulém čase u běžných sloves tvoříme pomocí „did + podmět + základní tvar“."
+      },
+      {
+        id: "q23", unit: "Unit 5", topic: "Past simple: yes/no questions",
+        czPrompt: "Did you ___ a raincoat for the school trip?",
+        blankHint: "zabalit",
+        answer: "pack",
+        hint: "Po „Did“ následuje základní tvar slovesa.",
+        target: "Did you pack a raincoat for the school trip?",
+        czTranslation: "Zabalil sis pláštěnku na školní výlet?",
+        explanation: "Zjišťovací otázka v minulém čase začíná „Did“."
+      },
+      {
+        id: "q24", unit: "Unit 5", topic: "Clothes",
+        czPrompt: "It's raining! Put on your ___.",
+        blankHint: "pláštěnka",
+        answer: "raincoat",
+        hint: "Oblečení do deště (Unit 5C).",
+        target: "It's raining! Put on your raincoat.",
+        czTranslation: "Prší! Vezmi si pláštěnku.",
+        explanation: "Fráze „put on“ znamená obléct si / vzít si na sebe."
+      },
+      {
+        id: "q25", unit: "Unit 5", topic: "Past simple: irregular",
+        czPrompt: "Last summer we ___ to London by train.",
+        blankHint: "go",
+        answer: "went",
+        hint: "Minulý čas nepravidelného slovesa „go“.",
+        target: "Last summer we went to London by train.",
+        czTranslation: "Minulé léto jsme jeli do Londýna vlakem.",
+        explanation: "„Go“ je nepravidelné sloveso, minulý čas je „went“."
+      },
+
+      // UNIT 6: Food is fun!
+      {
+        id: "q26", unit: "Unit 6", topic: "Present continuous vs. simple",
+        czPrompt: "My dad usually ___ pasta, but tonight he is cooking curry.",
+        blankHint: "cook",
+        answer: "cooks",
+        hint: "„Usually“ ukazuje na přítomný prostý čas ve 3. osobě (koncovka -s).",
+        target: "My dad usually cooks pasta, but tonight he is cooking curry.",
+        czTranslation: "Můj táta obvykle vaří těstoviny, ale dnes večer vaří kari.",
+        explanation: "„Usually“ ukazuje na přítomný prostý čas, „tonight“ na přítomný průběhový."
+      },
+      {
+        id: "q27", unit: "Unit 6", topic: "Past simple: irregular verbs",
+        czPrompt: "We ___ fresh strawberries at the market.",
+        blankHint: "buy",
+        answer: "bought",
+        hint: "Minulý čas nepravidelného slovesa „buy“.",
+        target: "We bought fresh strawberries at the market.",
+        czTranslation: "Na trhu jsme koupili čerstvé jahody.",
+        explanation: "Nepravidelné sloveso „buy“ má v minulém čase tvar „bought“."
+      },
+      {
+        id: "q28", unit: "Unit 6", topic: "Cooking phrases",
+        czPrompt: "Please ___ the onions before you fry them.",
+        blankHint: "nakrájet / nasekat",
+        answer: "chop",
+        hint: "Sloveso pro nasekání/nakrájení z lekce 6C.",
+        target: "Please chop the onions before you fry them.",
+        czTranslation: "Prosím, nakrájej cibuli, než ji osmažíš.",
+        explanation: "V lekci 6C znamená „chop“ nasekat / nakrájet."
+      },
+      {
+        id: "q29", unit: "Unit 6", topic: "Meals & food",
+        czPrompt: "We had cereal and orange juice for ___.",
+        blankHint: "snídaně",
+        answer: "breakfast",
+        hint: "Vazba pro ranní jídlo dne je „for breakfast“.",
+        target: "We had cereal and orange juice for breakfast.",
+        czTranslation: "K snídani jsme měli cereálie a pomerančový džus.",
+        explanation: "Vazba pro jídlo dne je „for breakfast / lunch / dinner“."
+      },
+      {
+        id: "q30", unit: "Unit 6", topic: "Asking / stating preferences",
+        czPrompt: "Would you like to try ___ sushi?",
+        blankHint: "nějaké (some / any)",
+        answer: "some",
+        hint: "Při nabídce používáme v otázce „some“ místo „any“.",
+        target: "Would you like to try some sushi?",
+        czTranslation: "Chtěl bys ochutnat trochu sushi?",
+        explanation: "Při nabídce používáme v otázce „some“ místo „any“."
+      }
+    ];
+
+    /* ==========================================================================
+       STAV APLIKACE
+       ========================================================================== */
+    const state = {
+      tab: "test",
+      unit: "ALL",
+      mode: "full",
+      voiceLang: "en-GB",
+      rate: 1.0,
+      queue: [],
+      index: 0,
+      // qId -> { attempts, draft, status: 'pending'|'correct'|'revealed', revealed, userAnswer }
+      responses: {},
+      // sentenceKey -> { url, blob, transcript, similarity, passed }
+      recordings: {},
+      // qId -> true (udělen +1 bod za výslovnost)
+      speechAwarded: {},
+      activeRecorder: null,
+      activeRecognition: null,
+      recordingKey: null,
+      recordTimerId: null,
+      recordSeconds: 0,
+      audioErrors: {}
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getFilteredQuestions() {
+      const base = state.unit === "ALL"
+        ? QUESTIONS.slice()
+        : QUESTIONS.filter((q) => q.unit === state.unit);
+      const shuffled = shuffle(base);
+      return state.mode === "quick" ? shuffled.slice(0, 12) : shuffled;
+    }
+
+    function startNewRun(customQuestions = null) {
+      stopSpeech();
+      stopRecording();
+      state.queue = customQuestions ? customQuestions.slice() : getFilteredQuestions();
+      state.index = 0;
+      state.responses = {};
+      state.speechAwarded = {};
+      renderAll();
+    }
+
+    /* ==========================================================================
+       NORMALIZACE TEXTU A POROVNÁNÍ (kontrakce, interpunkce, Levenshtein)
+       ========================================================================== */
+    function normalizeText(str) {
+      let s = String(str || "")
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/[.,!?;:"()\-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const contractions = [
+        [/\bdo not\b/g, "dont"],
+        [/\bdon't\b/g, "dont"],
+        [/\bdoes not\b/g, "doesnt"],
+        [/\bdoesn't\b/g, "doesnt"],
+        [/\bdid not\b/g, "didnt"],
+        [/\bdidn't\b/g, "didnt"],
+        [/\bcannot\b/g, "cant"],
+        [/\bcan not\b/g, "cant"],
+        [/\bcan't\b/g, "cant"],
+        [/\bis not\b/g, "isnt"],
+        [/\bisn't\b/g, "isnt"],
+        [/\bare not\b/g, "arent"],
+        [/\baren't\b/g, "arent"],
+        [/\bwas not\b/g, "wasnt"],
+        [/\bwasn't\b/g, "wasnt"],
+        [/\bwere not\b/g, "werent"],
+        [/\bweren't\b/g, "werent"],
+        [/\bhave not\b/g, "havent"],
+        [/\bhaven't\b/g, "havent"],
+        [/\bhas not\b/g, "hasnt"],
+        [/\bhasn't\b/g, "hasnt"],
+        [/\bi am\b/g, "im"],
+        [/\bi'm\b/g, "im"],
+        [/\bit is\b/g, "its"],
+        [/\bit's\b/g, "its"],
+        [/\bthere is\b/g, "theres"],
+        [/\bthere's\b/g, "theres"],
+        [/\bi would\b/g, "id"],
+        [/\bi'd\b/g, "id"],
+        [/\bwe are\b/g, "were"],
+        [/\bwe're\b/g, "were"],
+        [/\bthey are\b/g, "theyre"],
+        [/\bthey're\b/g, "theyre"],
+        [/\b's\b/g, "s"]
+      ];
+      for (const [regex, replacement] of contractions) {
+        s = s.replace(regex, replacement);
+      }
+      return s.replace(/'/g, "").replace(/\s+/g, " ").trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function computeSimilarityPercent(target, spoken) {
+      const normA = normalizeText(target);
+      const normB = normalizeText(spoken);
+      if (!normA || !normB) return 0;
+      if (normA === normB) return 100;
+      const dist = levenshtein(normA, normB);
+      const maxLen = Math.max(normA.length, normB.length);
+      return Math.max(0, Math.round((1 - dist / maxLen) * 100));
+    }
+
+    /* ==========================================================================
+       WEB SPEECH API (výslovnost)
+       ========================================================================== */
+    function setAudioError(key, msg) {
+      if (msg) state.audioErrors[key] = msg;
+      else delete state.audioErrors[key];
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function speakSentence(text, onEnd = null) {
+      if (!("speechSynthesis" in window)) {
+        if (onEnd) onEnd();
+        return;
+      }
+      stopSpeech();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = state.voiceLang;
+      utter.rate = state.rate;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const preferred = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(state.voiceLang.toLowerCase()));
+      if (preferred) utter.voice = preferred;
+      if (onEnd) utter.onend = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function toggleRecording(key, targetSentence, questionId = null) {
+      if (state.recordingKey === key && state.activeRecorder) {
+        stopRecording();
+        return;
+      }
+      stopRecording();
+      setAudioError(key, "");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        setAudioError(key, "Tento prohlížeč nepodporuje nahrávání hlasu (MediaRecorder API).");
+        renderAll();
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const chunks = [];
+        const recorder = new MediaRecorder(stream);
+        state.activeRecorder = recorder;
+        state.recordingKey = key;
+        state.recordSeconds = 0;
+
+        let capturedTranscript = "";
+        if (SpeechRecognitionAPI) {
+          try {
+            const rec = new SpeechRecognitionAPI();
+            rec.lang = state.voiceLang;
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            rec.onresult = (ev) => {
+              const parts = [];
+              for (let i = 0; i < ev.results.length; i++) {
+                parts.push(ev.results[i][0].transcript);
+              }
+              capturedTranscript = parts.join(" ").trim();
+            };
+            rec.onerror = () => {};
+            rec.start();
+            state.activeRecognition = rec;
+          } catch (_) {
+            state.activeRecognition = null;
+          }
+        }
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          clearInterval(state.recordTimerId);
+          state.recordTimerId = null;
+          stream.getTracks().forEach((t) => t.stop());
+
+          if (state.activeRecognition) {
+            try { state.activeRecognition.stop(); } catch (_) {}
+            state.activeRecognition = null;
+          }
+
+          setTimeout(() => {
+            if (chunks.length > 0) {
+              const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+              if (state.recordings[key]?.url) {
+                URL.revokeObjectURL(state.recordings[key].url);
+              }
+              const similarity = capturedTranscript
+                ? computeSimilarityPercent(targetSentence, capturedTranscript)
+                : null;
+              const passed = similarity !== null && similarity >= 80;
+              state.recordings[key] = {
+                blob,
+                url: URL.createObjectURL(blob),
+                transcript: capturedTranscript,
+                similarity,
+                passed
+              };
+              if (passed && questionId) {
+                state.speechAwarded[questionId] = true;
+              }
+            }
+            state.activeRecorder = null;
+            state.recordingKey = null;
+            state.recordSeconds = 0;
+            renderAll();
+          }, 250);
+        };
+
+        recorder.start();
+        state.recordTimerId = setInterval(() => {
+          state.recordSeconds += 1;
+          const el = document.querySelector(`[data-rec-timer="${key}"]`);
+          if (el) el.textContent = `Nahrávám… ${state.recordSeconds} s`;
+        }, 1000);
+
+        renderAll();
+      } catch (err) {
+        const isDenied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+        const isMissing = err && (err.name === "NotFoundError" || err.name === "DevicesNotFoundError");
+        setAudioError(
+          key,
+          isDenied
+            ? "Přístup k mikrofonu byl zamítnut. Povol mikrofon v nastavení prohlížeče."
+            : isMissing
+              ? "Nebyl nalezen žádný mikrofon."
+              : "Nepodařilo se spustit nahrávání hlasu."
+        );
+        renderAll();
+      }
+    }
+
+    function stopRecording() {
+      if (state.activeRecorder && state.activeRecorder.state !== "inactive") {
+        try { state.activeRecorder.stop(); } catch (_) {}
+      }
+      if (state.activeRecognition) {
+        try { state.activeRecognition.stop(); } catch (_) {}
+        state.activeRecognition = null;
+      }
+      clearInterval(state.recordTimerId);
+      state.recordTimerId = null;
+      state.activeRecorder = null;
+      state.recordingKey = null;
+      state.recordSeconds = 0;
+    }
+
+    function deleteRecording(key) {
+      if (state.recordings[key]?.url) {
+        URL.revokeObjectURL(state.recordings[key].url);
+      }
+      delete state.recordings[key];
+      renderAll();
+    }
+
+    function compareBoth(key, sentence) {
+      const rec = state.recordings[key];
+      if (!rec) return;
+      speakSentence(sentence, () => {
+        setTimeout(() => {
+          const audio = new Audio(rec.url);
+          audio.play().catch(() => {
+            setAudioError(key, "Nepodařilo se přehrát vlastní nahrávku.");
+            renderAll();
+          });
+        }, 350);
+      });
+    }
+
+    function renderAudioBox(key, sentence, questionId = null) {
+      const isRec = state.recordingKey === key;
+      const rec = state.recordings[key];
+      const errMsg = state.audioErrors[key];
+      const qObj = questionId ? QUESTIONS.find((item) => item.id === questionId) : null;
+      const czTranslation = qObj?.czTranslation || "";
+
+      let matchHtml = "";
+      if (rec) {
+        if (!SpeechRecognitionAPI) {
+          matchHtml = `
+            <div class="match-box">
+              <strong>Automatické rozpoznání řeči není v tomto prohlížeči podporováno.</strong>
+              <div style="font-size:0.86rem;margin-top:0.2rem;">Nahrávku si ale můžeš přehrát a porovnat se vzorem ručně (např. v Chrome/Edge funguje i automatická kontrola shody ≥ 80 %).</div>
+            </div>
+          `;
+        } else if (rec.similarity !== null) {
+          matchHtml = `
+            <div class="match-box ${rec.passed ? "ok" : "err"}">
+              <strong>
+                ${rec.passed
+                  ? `Výborně! Shoda ${rec.similarity} % – uznávám +1 bod za výslovnost.`
+                  : `Shoda ${rec.similarity} % (potřeba min. 80 %) – zkus nahrát znovu.`}
+              </strong>
+              <div class="match-bar-wrap" aria-hidden="true">
+                <div class="match-bar-fill" style="width:${rec.similarity}%;"></div>
+              </div>
+              <div style="font-size:0.86rem;">Rozpoznáno: <em>„${escapeHtml(rec.transcript || "—")}“</em></div>
+              ${czTranslation ? `<div style="font-size:0.9rem;margin-top:0.35rem;">Český překlad: <strong>${escapeHtml(czTranslation)}</strong></div>` : ""}
+            </div>
+          `;
+        } else {
+          matchHtml = `
+            <div class="match-box err">
+              <strong>Nebyla rozpoznána žádná anglická řeč. Zkus mluvit zřetelněji blíže k mikrofonu.</strong>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <div class="audio-box">
+          <div class="audio-box-head">
+            <span class="audio-sentence">„${escapeHtml(sentence)}“</span>
+            <span class="badge muted" data-rec-timer="${key}">${isRec ? `Nahrávám… ${state.recordSeconds} s` : "Připraveno"}</span>
+          </div>
+          <div class="audio-actions">
+            <button type="button" class="btn-soft" data-speak="${key}">Přehrát vzorovou výslovnost</button>
+            <button type="button" class="btn-record ${isRec ? "recording" : ""}" data-record="${key}" data-qid="${questionId || ""}">
+              ${isRec ? "Zastavit nahrávku" : "Nahrát mou výslovnost"}
+            </button>
+            <button type="button" data-compare="${key}" ${rec ? "" : "disabled"}>Porovnat za sebou</button>
+            ${rec ? `<button type="button" class="btn-danger-soft" data-delete-rec="${key}">Smazat nahrávku</button>` : ""}
+          </div>
+          <div class="compare-grid">
+            <div class="compare-card">
+              <span class="compare-label">Vzorová výslovnost</span>
+              <span style="font-size:0.88rem;color:var(--text-muted);">Hlas: ${state.voiceLang} · Rychlost: ${state.rate}×</span>
+            </div>
+            <div class="compare-card">
+              <span class="compare-label">Moje nahrávka</span>
+              ${rec
+                ? `<audio controls src="${rec.url}" style="width:100%;height:34px;"></audio>`
+                : `<span style="font-size:0.88rem;color:var(--text-muted);">Zatím nenahráno</span>`}
+            </div>
+          </div>
+          ${matchHtml}
+          ${errMsg ? `<div class="audio-error" role="alert">${escapeHtml(errMsg)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       VYHODNOCENÍ & RENDEROVÁNÍ TESTU
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function ensureResponse(qId) {
+      if (!state.responses[qId]) {
+        state.responses[qId] = { attempts: 0, draft: "", status: "pending", revealed: false, userAnswer: "" };
+      }
+      return state.responses[qId];
+    }
+
+    function submitAnswer(q, rawInput) {
+      const r = ensureResponse(q.id);
+      if (r.revealed) return;
+      const trimmed = String(rawInput || "").trim();
+      if (!trimmed) return;
+
+      r.attempts += 1;
+      r.userAnswer = trimmed;
+      r.draft = trimmed;
+
+      const accepted = (q.accept && q.accept.length ? q.accept : [q.answer]).map(normalizeText);
+      const isCorrect = accepted.includes(normalizeText(trimmed));
+      if (isCorrect) {
+        r.status = "correct";
+        r.revealed = true;
+      } else if (r.attempts >= 3) {
+        r.status = "revealed";
+        r.revealed = true;
+      } else {
+        r.status = "pending";
+      }
+      renderAll();
+    }
+
+    function updateStats() {
+      const total = state.queue.length;
+      const finished = state.queue.filter((q) => state.responses[q.id]?.revealed).length;
+      const writtenPoints = state.queue.filter((q) => state.responses[q.id]?.status === "correct").length;
+      const speechPoints = state.queue.filter((q) => Boolean(state.speechAwarded[q.id])).length;
+      const totalPoints = writtenPoints + speechPoints;
+      const currentNum = total === 0 ? 0 : Math.min(state.index + 1, total);
+
+      $("progressLabel").textContent = `Otázka ${currentNum} / ${total}`;
+      $("writtenScoreLabel").textContent = `Psaní: ${writtenPoints} / ${total}`;
+      $("speechScoreLabel").textContent = `Výslovnost: ${speechPoints} / ${total}`;
+      $("totalScoreLabel").textContent = `Celkem: ${totalPoints} / ${total * 2} b`;
+      $("progressFill").style.width = total ? `${(finished / total) * 100}%` : "0%";
+    }
+
+    function renderUnitChips() {
+      const units = ["ALL", "Intro", "Unit 1", "Unit 2", "Unit 3", "Unit 4", "Unit 5", "Unit 6"];
+      const el = $("unitChips");
+      if (!el) return;
+      el.innerHTML = units.map((u) => {
+        const label = u === "ALL" ? "Vše" : u;
+        return `<button type="button" class="unit-chip ${state.unit === u ? "active" : ""}" data-unit-chip="${u}">${label}</button>`;
+      }).join("");
+      el.querySelectorAll("[data-unit-chip]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.unit = btn.getAttribute("data-unit-chip");
+          $("unitSelect").value = state.unit;
+          startNewRun();
+        });
+      });
+    }
+
+    function renderTest() {
+      const qCard = $("questionCard");
+      const sCard = $("summaryCard");
+
+      if (!state.queue.length) {
+        qCard.classList.remove("hidden");
+        sCard.classList.add("hidden");
+        qCard.innerHTML = `<p>Pro vybranou lekci nejsou k dispozici žádné otázky.</p>`;
+        return;
+      }
+
+      const allFinished = state.queue.every((q) => Boolean(state.responses[q.id]?.revealed));
+      if (state.index >= state.queue.length && allFinished) {
+        qCard.classList.add("hidden");
+        sCard.classList.remove("hidden");
+        renderSummary();
+        return;
+      }
+
+      qCard.classList.remove("hidden");
+      sCard.classList.add("hidden");
+
+      const q = state.queue[state.index];
+      const r = state.responses[q.id] || { attempts: 0, draft: "", status: "pending", revealed: false, userAnswer: "" };
+
+      let inputCls = "fill-input";
+      if (r.status === "correct") inputCls += " input-ok";
+      else if (r.attempts > 0) inputCls += " input-err";
+
+      let feedbackHtml = "";
+      if (r.status === "correct") {
+        feedbackHtml = `
+          <div class="feedback ok">
+            <strong>Správně! (+1 bod za písemnou odpověď)</strong>
+            <div>${escapeHtml(q.explanation)}</div>
+          </div>
+        `;
+      } else if (r.status === "revealed") {
+        feedbackHtml = `
+          <div class="feedback err">
+            <strong>Pokus 3/3 – nesprávně. Tady je správné znění a vysvětlení:</strong>
+            <div>${escapeHtml(q.explanation)}</div>
+          </div>
+        `;
+      } else if (r.attempts > 0) {
+        feedbackHtml = `
+          <div class="feedback err">
+            <strong>Pokus ${r.attempts}/3 – nesprávně, zkus to znovu.</strong>
+            <div>Nápověda: ${escapeHtml(q.hint)}</div>
+          </div>
+        `;
+      }
+
+      const revealedSentenceHtml = r.revealed ? `
+        <div class="revealed-sentence-box">
+          <div class="label">Správná anglická věta</div>
+          <div class="text">${escapeHtml(q.target)}</div>
+        </div>
+      ` : "";
+
+      const audioSectionHtml = r.revealed
+        ? renderAudioBox(q.id, q.target, q.id)
+        : `<div class="locked-audio-note">Poslech a nahrávání výslovnosti se odemkne po správném napsání věty nebo po 3. pokusu.</div>`;
+
+      qCard.innerHTML = `
+        <div class="q-meta">
+          <span class="badge">${escapeHtml(q.unit)}</span>
+          <span class="badge muted">${escapeHtml(q.topic)}</span>
+          <span class="badge muted">Pokusy: ${r.attempts} / 3</span>
+        </div>
+        <h2 class="q-prompt">${escapeHtml(q.czPrompt)}</h2>
+        <p class="q-hint">Doplň správný tvar slova: <strong>(${escapeHtml(q.blankHint)})</strong></p>
+        <div class="fill-row">
+          <input type="text" class="${inputCls}" id="fillInput" placeholder="Napiš doplňované slovo…"
+                 value="${escapeHtml(r.draft || r.userAnswer || "")}" ${r.revealed ? "disabled" : ""} />
+          <button type="button" class="btn-primary" id="checkFillBtn" ${r.revealed ? "disabled" : ""}>Zkontrolovat odpověď</button>
+        </div>
+        ${feedbackHtml}
+        ${revealedSentenceHtml}
+        ${audioSectionHtml}
+        <div class="q-footer">
+          <button type="button" id="prevQBtn" ${state.index === 0 ? "disabled" : ""}>← Předchozí</button>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            ${allFinished
+              ? `<button type="button" class="btn-primary" id="showSummaryBtn">Zobrazit shrnutí</button>`
+              : `<button type="button" class="btn-primary" id="nextQBtn" ${state.index >= state.queue.length - 1 ? "disabled" : ""}>Další →</button>`
+            }
+          </div>
+        </div>
+        <div class="shortcuts-note">Zkratky: Enter pro kontrolu odpovědi, ← / → pro pohyb mezi otázkami.</div>
+      `;
+
+      const fillInput = $("fillInput");
+      const checkFillBtn = $("checkFillBtn");
+      if (fillInput && checkFillBtn) {
+        fillInput.addEventListener("input", () => {
+          ensureResponse(q.id).draft = fillInput.value;
+        });
+        checkFillBtn.addEventListener("click", () => submitAnswer(q, fillInput.value));
+        fillInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") submitAnswer(q, fillInput.value);
+        });
+      }
+
+      $("prevQBtn")?.addEventListener("click", () => {
+        stopSpeech();
+        state.index = Math.max(0, state.index - 1);
+        renderAll();
+      });
+
+      $("nextQBtn")?.addEventListener("click", () => {
+        stopSpeech();
+        state.index = Math.min(state.queue.length - 1, state.index + 1);
+        renderAll();
+      });
+
+      $("showSummaryBtn")?.addEventListener("click", () => {
+        stopSpeech();
+        state.index = state.queue.length;
+        renderAll();
+      });
+
+      if (r.revealed) {
+        bindAudioEvents(qCard, { [q.id]: q.target });
+      }
+    }
+
+    function renderSummary() {
+      const sCard = $("summaryCard");
+      const total = state.queue.length;
+      const writtenPoints = state.queue.filter((q) => state.responses[q.id]?.status === "correct").length;
+      const speechPoints = state.queue.filter((q) => Boolean(state.speechAwarded[q.id])).length;
+      const wrongQuestions = state.queue.filter((q) => state.responses[q.id]?.status !== "correct");
+      const pct = total ? Math.round(((writtenPoints + speechPoints) / (total * 2)) * 100) : 0;
+
+      sCard.innerHTML = `
+        <div class="q-meta">
+          <span class="badge">Dokončeno</span>
+          <span class="badge muted">${escapeHtml(state.unit === "ALL" ? "Všechny lekce" : state.unit)}</span>
+        </div>
+        <h2 style="margin:0 0 0.25rem;">Výsledkové shrnutí</h2>
+        <p class="q-hint">Projdi si své odpovědi a případně si procvič pouze chybné otázky.</p>
+
+        <div class="summary-grid">
+          <div class="summary-tile"><div class="num">${writtenPoints} / ${total}</div><div>Psaní</div></div>
+          <div class="summary-tile"><div class="num">${speechPoints} / ${total}</div><div>Výslovnost (≥80 %)</div></div>
+          <div class="summary-tile"><div class="num">${writtenPoints + speechPoints} / ${total * 2}</div><div>Celkem (${pct} %)</div></div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-bottom:1.25rem;">
+          ${wrongQuestions.length
+            ? `<button type="button" class="btn-primary" id="retryWrongBtn">Zopakovat chybné otázky (${wrongQuestions.length})</button>`
+            : ""
+          }
+          <button type="button" id="retryAllBtn">Spustit test znovu</button>
+        </div>
+
+        <div>
+          ${state.queue.map((q) => {
+            const r = state.responses[q.id];
+            const spOk = Boolean(state.speechAwarded[q.id]);
+            return `
+              <div class="review-item ${r?.status === "correct" ? "ok" : "err"}">
+                <div style="font-weight:700;">${escapeHtml(q.unit)} · ${escapeHtml(q.czPrompt)}</div>
+                <div style="font-size:0.9rem;margin-top:0.25rem;">
+                  Tvoje odpověď: <strong>${escapeHtml(r?.userAnswer || "—")}</strong>
+                  · Správně: <strong>${escapeHtml(q.target)}</strong>
+                  · Výslovnost: <strong>${spOk ? "+1 b" : "0 b"}</strong>
+                </div>
+                <div style="font-size:0.86rem;color:var(--text-muted);margin-top:0.2rem;">${escapeHtml(q.explanation)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      $("retryWrongBtn")?.addEventListener("click", () => startNewRun(wrongQuestions));
+      $("retryAllBtn")?.addEventListener("click", () => startNewRun());
+    }
+
+    function renderSpeechTab() {
+      const list = $("speechList");
+      const items = state.unit === "ALL"
+        ? QUESTIONS
+        : QUESTIONS.filter((q) => q.unit === state.unit);
+
+      $("speechUnitBadge").textContent = state.unit === "ALL" ? "Všechny lekce" : state.unit;
+
+      const sentenceMap = {};
+      list.innerHTML = items.map((q) => {
+        const key = `lab_${q.id}`;
+        sentenceMap[key] = q.target;
+        return `
+          <article class="card" style="margin-bottom:0;">
+            <div class="q-meta">
+              <span class="badge">${escapeHtml(q.unit)}</span>
+              <span class="badge muted">${escapeHtml(q.topic)}</span>
+              ${state.speechAwarded[q.id] ? `<span class="badge" style="background:var(--success-soft);color:var(--success);">+1 b udělen</span>` : ""}
+            </div>
+            ${renderAudioBox(key, q.target, q.id)}
+          </article>
+        `;
+      }).join("");
+
+      bindAudioEvents(list, sentenceMap);
+    }
+
+    function bindAudioEvents(container, sentenceMap) {
+      container.querySelectorAll("[data-speak]").forEach((btn) => {
+        const key = btn.getAttribute("data-speak");
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          speakSentence(sentenceMap[key]);
+        });
+      });
+      container.querySelectorAll("[data-record]").forEach((btn) => {
+        const key = btn.getAttribute("data-record");
+        const qid = btn.getAttribute("data-qid") || null;
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleRecording(key, sentenceMap[key], qid);
+        });
+      });
+      container.querySelectorAll("[data-compare]").forEach((btn) => {
+        const key = btn.getAttribute("data-compare");
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          compareBoth(key, sentenceMap[key]);
+        });
+      });
+      container.querySelectorAll("[data-delete-rec]").forEach((btn) => {
+        const key = btn.getAttribute("data-delete-rec");
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          deleteRecording(key);
+        });
+      });
+    }
+
+    function renderAll() {
+      updateStats();
+      renderUnitChips();
+      const isTest = state.tab === "test";
+      $("tabTestBtn").classList.toggle("active", isTest);
+      $("tabTestBtn").setAttribute("aria-selected", String(isTest));
+      $("tabSpeechBtn").classList.toggle("active", !isTest);
+      $("tabSpeechBtn").setAttribute("aria-selected", String(!isTest));
+
+      $("testView").classList.toggle("hidden", !isTest);
+      $("speechView").classList.toggle("hidden", isTest);
+
+      if (isTest) renderTest();
+      else renderSpeechTab();
+    }
+
+    /* ==========================================================================
+       GLOBÁLNÍ OVLÁDÁNÍ A KLÁVESOVÉ ZKRATKY
+       ========================================================================== */
+    $("tabTestBtn").addEventListener("click", () => {
+      stopSpeech();
+      state.tab = "test";
+      renderAll();
+    });
+
+    $("tabSpeechBtn").addEventListener("click", () => {
+      stopSpeech();
+      state.tab = "speech";
+      renderAll();
+    });
+
+    $("unitSelect").addEventListener("change", (e) => {
+      state.unit = e.target.value;
+      startNewRun();
+    });
+
+    $("modeSelect").addEventListener("change", (e) => {
+      state.mode = e.target.value;
+      startNewRun();
+    });
+
+    $("voiceSelect").addEventListener("change", (e) => {
+      state.voiceLang = e.target.value;
+      renderAll();
+    });
+
+    $("rateSelect").addEventListener("change", (e) => {
+      state.rate = Number(e.target.value);
+      renderAll();
+    });
+
+    $("restartBtn").addEventListener("click", () => startNewRun());
+
+    document.addEventListener("keydown", (e) => {
+      if (state.tab !== "test") return;
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === "INPUT" || activeTag === "SELECT") return;
+
+      if (e.key === "ArrowRight" && state.index < state.queue.length - 1) {
+        stopSpeech();
+        state.index += 1;
+        renderAll();
+      } else if (e.key === "ArrowLeft" && state.index > 0) {
+        stopSpeech();
+        state.index -= 1;
+        renderAll();
+      }
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    // Spuštění aplikace
+    startNewRun();
+  </script>
+</body>
+</html>
